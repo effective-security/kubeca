@@ -1,10 +1,12 @@
 package controller
 
 import (
+	"context"
+
 	"github.com/cockroachdb/errors"
 	"github.com/effective-security/xlog"
-	"github.com/effective-security/xpki/authority"
-	"github.com/effective-security/xpki/cryptoprov"
+	"github.com/effective-security/xpki/v2/authority"
+	"github.com/effective-security/xpki/v2/cryptoprov"
 )
 
 var logger = xlog.NewPackageLogger("github.com/effective-security/kubeca", "controller")
@@ -38,7 +40,7 @@ func ParseApproveMode(s string) (ApproveMode, error) {
 
 // LoadAuthority loads the crypto provider from the token configuration
 // and the xpki Authority from the CA configuration.
-func LoadAuthority(caCfgPath, hsmCfgPath string) (*authority.Authority, error) {
+func LoadAuthority(ctx context.Context, caCfgPath, hsmCfgPath string) (*authority.Authority, error) {
 	crypto, err := cryptoprov.Load(hsmCfgPath, nil)
 	if err != nil {
 		return nil, errors.WithMessagef(err, "unable to load HSM config %s", hsmCfgPath)
@@ -47,7 +49,7 @@ func LoadAuthority(caCfgPath, hsmCfgPath string) (*authority.Authority, error) {
 	if err != nil {
 		return nil, errors.WithMessagef(err, "unable to load CA config %s", caCfgPath)
 	}
-	ca, err := authority.NewAuthority(caCfg, crypto)
+	ca, err := authority.NewAuthority(ctx, caCfg, crypto)
 	if err != nil {
 		return nil, errors.WithMessage(err, "unable to create CA")
 	}

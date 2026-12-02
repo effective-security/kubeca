@@ -592,7 +592,9 @@ validated with `helm lint` and `helm template` (see above).
 - [`Documentation/design/`](Documentation/design/README.md): the
   operator architecture and API, the deprecated init-container design.
 - [`Documentation/xpki-1.0-conformance.md`](Documentation/xpki-1.0-conformance.md):
-  xpki v1.0 changes and their effect here.
+  xpki v1.0 changes and their effect here;
+  [`Documentation/xpki-2.0-conformance.md`](Documentation/xpki-2.0-conformance.md):
+  the move to the `xpki/v2` module.
 - [`examples/`](examples/README.md): chart, operator and init-container
   manifests.
 - [`Documentation/RELEASE_NOTES_0.9.md`](Documentation/RELEASE_NOTES_0.9.md),

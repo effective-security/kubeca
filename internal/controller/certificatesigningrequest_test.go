@@ -15,7 +15,7 @@ import (
 	"github.com/cockroachdb/errors"
 	"github.com/effective-security/kubeca/internal/controller"
 	"github.com/effective-security/kubeca/internal/testauthority"
-	"github.com/effective-security/xpki/certutil"
+	"github.com/effective-security/xpki/v2/certutil"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	capi "k8s.io/api/certificates/v1"
@@ -463,7 +463,7 @@ func TestParseApproveMode(t *testing.T) {
 
 func TestLoadAuthority(t *testing.T) {
 	t.Parallel()
-	_, err := controller.LoadAuthority("missing.yaml", "missing.yaml")
+	_, err := controller.LoadAuthority(t.Context(), "missing.yaml", "missing.yaml")
 	require.Error(t, err)
 	assert.Contains(t, err.Error(), "unable to load HSM config missing.yaml")
 }

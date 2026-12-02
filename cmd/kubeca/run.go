@@ -104,11 +104,11 @@ func run(f *flags) error {
 	if err := mgr.AddReadyzCheck(readyName, readyCheck); err != nil {
 		return errors.WithMessage(err, "unable to add the readiness check")
 	}
-	ca, err := controller.LoadAuthority(f.caCfgPath, f.hsmCfgPath)
+	ctx := ctrl.SetupSignalHandler()
+	ca, err := controller.LoadAuthority(ctx, f.caCfgPath, f.hsmCfgPath)
 	if err != nil {
 		return err
 	}
-	ctx := ctrl.SetupSignalHandler()
 
 	if !f.disableCSRSigner {
 		if err := (&controller.CertificateSigningRequestSigningReconciler{

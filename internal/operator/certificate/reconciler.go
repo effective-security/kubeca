@@ -12,7 +12,7 @@ import (
 	"github.com/effective-security/kubeca/internal/operator/metrics"
 	"github.com/effective-security/kubeca/internal/signerr"
 	"github.com/effective-security/xlog"
-	"github.com/effective-security/xpki/authority"
+	"github.com/effective-security/xpki/v2/authority"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/equality"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
@@ -260,7 +260,7 @@ func (r *Reconciler) issueOrKeep(ctx context.Context, cert *v1alpha1.Certificate
 		"reason", detail)
 	r.setCondition(cert, v1alpha1.ConditionIssuing, metav1.ConditionTrue, trigger, detail, now)
 	started := now
-	out, err := r.issue(cert, ic, s)
+	out, err := r.issue(ctx, cert, ic, s)
 	if err == nil {
 		err = r.writeSecret(ctx, cert, ic, s, out, cert.Status.Revision+1, now)
 	}

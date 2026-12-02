@@ -7,7 +7,7 @@
 // the CSR signer (internal/controller) and the Certificate controller
 // (internal/operator/certificate).
 //
-//	if _, _, err := issuer.Sign(req); err != nil && signerr.IsPermanent(err) {
+//	if _, _, err := issuer.Sign(ctx, req); err != nil && signerr.IsPermanent(err) {
 //		// record the failure on the object, do not retry
 //	}
 package signerr

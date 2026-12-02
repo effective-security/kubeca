@@ -10,7 +10,7 @@
 // reconciler and, with -enable-operator, the operator controllers
 // (internal/operator).
 //
-//	ca, err := controller.LoadAuthority(caCfgPath, hsmCfgPath)
+//	ca, err := controller.LoadAuthority(ctx, caCfgPath, hsmCfgPath)
 //	...
 //	err = (&controller.CertificateSigningRequestSigningReconciler{
 //		Client:        mgr.GetClient(),

@@ -22,9 +22,9 @@ import (
 	"github.com/effective-security/kubeca/api/v1alpha1"
 	"github.com/effective-security/kubeca/internal/k8snames"
 	"github.com/effective-security/kubeca/internal/operator/policy"
-	"github.com/effective-security/xpki/authority"
-	"github.com/effective-security/xpki/certutil"
-	"github.com/effective-security/xpki/csr"
+	"github.com/effective-security/xpki/v2/authority"
+	"github.com/effective-security/xpki/v2/certutil"
+	"github.com/effective-security/xpki/v2/csr"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/api/meta"
@@ -279,7 +279,7 @@ type issued struct {
 // names travel in the CSR so that the profile's allowed_fields and
 // regexes apply; the subject common name is passed as the trusted request
 // subject. The validity window is computed explicitly (XPKI-054).
-func (r *Reconciler) issue(cert *v1alpha1.Certificate, ic *issuanceContext, s *stored) (*issued, error) {
+func (r *Reconciler) issue(ctx context.Context, cert *v1alpha1.Certificate, ic *issuanceContext, s *stored) (*issued, error) {
 	key, err := r.privateKey(cert, ic, s)
 	if err != nil {
 		return nil, err
@@ -310,7 +310,7 @@ func (r *Reconciler) issue(cert *v1alpha1.Certificate, ic *issuanceContext, s *s
 	if cert.Spec.CommonName != "" {
 		req.Subject = &csr.X509Subject{CommonName: cert.Spec.CommonName}
 	}
-	leaf, raw, err := ic.xpkiIssuer.Sign(req)
+	leaf, raw, err := ic.xpkiIssuer.Sign(ctx, req)
 	if err != nil {
 		return nil, errors.WithMessage(err, "unable to sign")
 	}

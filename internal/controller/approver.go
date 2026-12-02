@@ -10,7 +10,7 @@ import (
 
 	"github.com/cockroachdb/errors"
 	"github.com/effective-security/kubeca/internal/k8snames"
-	csrapi "github.com/effective-security/xpki/csr"
+	csrapi "github.com/effective-security/xpki/v2/csr"
 	capi "k8s.io/api/certificates/v1"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/util/sets"

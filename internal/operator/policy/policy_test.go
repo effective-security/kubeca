@@ -6,7 +6,7 @@ import (
 
 	"github.com/effective-security/kubeca/api/v1alpha1"
 	"github.com/effective-security/kubeca/internal/operator/policy"
-	"github.com/effective-security/xpki/csr"
+	"github.com/effective-security/xpki/v2/csr"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"

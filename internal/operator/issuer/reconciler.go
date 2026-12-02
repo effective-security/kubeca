@@ -14,7 +14,7 @@ import (
 	"github.com/effective-security/kubeca/internal/operator/metrics"
 	"github.com/effective-security/kubeca/internal/operator/policy"
 	"github.com/effective-security/xlog"
-	"github.com/effective-security/xpki/authority"
+	"github.com/effective-security/xpki/v2/authority"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/api/equality"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"

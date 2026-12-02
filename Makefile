@@ -41,8 +41,8 @@ export KUBEBUILDER_ASSETS ?= $(shell $(PROJ_BIN)/setup-envtest use $(ENVTEST_K8S
 tools:
 	go install golang.org/x/vuln/cmd/govulncheck@latest
 	go install github.com/go-phorce/cov-report/cmd/cov-report@latest
-	go install github.com/effective-security/xpki/cmd/hsm-tool@latest
-	go install github.com/effective-security/xpki/cmd/xpki-tool@latest
+	go install github.com/effective-security/xpki/v2/cmd/hsm-tool@latest
+	go install github.com/effective-security/xpki/v2/cmd/xpki-tool@latest
 	go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@$(GOLANGCI_LINT_VERSION)
 	go install sigs.k8s.io/controller-tools/cmd/controller-gen@$(CONTROLLER_GEN_VERSION)
 	go install sigs.k8s.io/controller-runtime/tools/setup-envtest@$(SETUP_ENVTEST_VERSION)

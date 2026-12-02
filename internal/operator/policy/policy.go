@@ -9,7 +9,7 @@ import (
 	"github.com/cockroachdb/errors"
 	"github.com/effective-security/kubeca/api/v1alpha1"
 	"github.com/effective-security/kubeca/internal/k8snames"
-	"github.com/effective-security/xpki/csr"
+	"github.com/effective-security/xpki/v2/csr"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/labels"
 )

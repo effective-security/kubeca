@@ -11,7 +11,7 @@ import (
 
 	"github.com/effective-security/kubeca/internal/operator/webhook"
 	"github.com/effective-security/kubeca/internal/testauthority"
-	"github.com/effective-security/xpki/certutil"
+	"github.com/effective-security/xpki/v2/certutil"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	admissionv1 "k8s.io/api/admissionregistration/v1"

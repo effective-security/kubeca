@@ -13,7 +13,7 @@ import (
 	"time"
 
 	"github.com/effective-security/kubeca/api/v1alpha1"
-	"github.com/effective-security/xpki/certutil"
+	"github.com/effective-security/xpki/v2/certutil"
 )
 
 const (

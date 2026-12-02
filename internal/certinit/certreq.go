@@ -13,10 +13,10 @@ import (
 	"github.com/cockroachdb/errors"
 	"github.com/effective-security/kubeca/internal/k8snames"
 	"github.com/effective-security/xlog"
-	"github.com/effective-security/xpki/certutil"
-	"github.com/effective-security/xpki/cryptoprov/inmemcrypto"
-	"github.com/effective-security/xpki/csr"
-	"github.com/effective-security/xpki/x/print"
+	"github.com/effective-security/xpki/v2/certutil"
+	"github.com/effective-security/xpki/v2/cryptoprov/inmemcrypto"
+	"github.com/effective-security/xpki/v2/csr"
+	"github.com/effective-security/xpki/v2/x/print"
 	capi "k8s.io/api/certificates/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	metaV1 "k8s.io/apimachinery/pkg/apis/meta/v1"
@@ -107,7 +107,7 @@ func (r *Request) requestCertificate(ctx context.Context, client MinCertificates
 		SAN:        r.san,
 	}
 
-	pemCsr, pemKeyBytes, _, _, err := prov.CreateRequestAndExportKey(&req)
+	pemCsr, pemKeyBytes, _, _, err := prov.CreateRequestAndExportKey(ctx, &req)
 	if err != nil {
 		return errors.WithStack(err)
 	}

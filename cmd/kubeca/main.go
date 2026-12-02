@@ -14,15 +14,15 @@ import (
 	"github.com/effective-security/kubeca/internal/version"
 	"github.com/effective-security/xlog"
 	"github.com/effective-security/xlog/stackdriver"
-	"github.com/effective-security/xpki/crypto11"
-	"github.com/effective-security/xpki/cryptoprov"
+	"github.com/effective-security/xpki/v2/crypto11"
+	"github.com/effective-security/xpki/v2/cryptoprov"
 	ctrl "sigs.k8s.io/controller-runtime"
 
 	// The KMS providers register their manufacturer names (AWSKMS, GCPKMS)
 	// in init(); importing them is the registration. crypto11 registers
 	// SoftHSM the same way and is also used for the PKCS11 alias below.
-	_ "github.com/effective-security/xpki/cryptoprov/awskmscrypto"
-	_ "github.com/effective-security/xpki/cryptoprov/gcpkmscrypto"
+	_ "github.com/effective-security/xpki/v2/cryptoprov/awskmscrypto"
+	_ "github.com/effective-security/xpki/v2/cryptoprov/gcpkmscrypto"
 )
 
 var logger = xlog.NewPackageLogger("github.com/effective-security/kubeca", "kubeca")

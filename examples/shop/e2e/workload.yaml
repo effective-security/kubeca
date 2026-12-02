@@ -1,7 +1,8 @@
 # Workload of the minikube end-to-end test (scripts/minikube_test.sh), in
 # the shop namespace of ../namespace.yaml: a Certificate with the e2e-5m
-# profile of examples/kubeca/minikube.yaml (5 m lifetime, renewBefore 2 m,
-# renewed about 3 min after issuance) mounted by a Deployment whose
+# profile of examples/kubeca/minikube.yaml (5 m lifetime counted from the
+# backdated NotBefore, renewBefore 2 m: renewed 1 to 2 min after issuance,
+# then about every minute) mounted by a Deployment whose
 # certmonitor logs every renewal, and
 # a bare Pod with the inject label and no volume (the webhook injects it,
 # the Pod controller creates its Certificate). The names are distinct from

@@ -9,9 +9,9 @@ import (
 
 	"github.com/effective-security/kubeca/api/v1alpha1"
 	"github.com/effective-security/kubeca/internal/testauthority"
-	"github.com/effective-security/xpki/certutil"
-	"github.com/effective-security/xpki/csr"
-	"github.com/effective-security/xpki/testca"
+	"github.com/effective-security/xpki/v2/certutil"
+	"github.com/effective-security/xpki/v2/csr"
+	"github.com/effective-security/xpki/v2/testca"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	corev1 "k8s.io/api/core/v1"
@@ -78,7 +78,7 @@ func TestFormatSerial(t *testing.T) {
 func issueFor(t *testing.T, ca *testauthority.CA, ic *issuanceContext, cert *v1alpha1.Certificate, now time.Time) *stored {
 	t.Helper()
 	r := &Reconciler{Authority: ca.Authority, Clock: fixedClock{now}}
-	out, err := r.issue(cert, ic, nil)
+	out, err := r.issue(t.Context(), cert, ic, nil)
 	require.NoError(t, err)
 	key, err := certutil.ParsePrivateKeyPEM(out.keyPEM)
 	require.NoError(t, err)

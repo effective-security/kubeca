@@ -8,10 +8,10 @@ import (
 	"github.com/cockroachdb/errors"
 	"github.com/effective-security/kubeca/internal/signerr"
 	"github.com/effective-security/xlog"
-	"github.com/effective-security/xpki/authority"
-	csrapi "github.com/effective-security/xpki/csr"
-	"github.com/effective-security/xpki/metricskey"
-	"github.com/effective-security/xpki/x/print"
+	"github.com/effective-security/xpki/v2/authority"
+	csrapi "github.com/effective-security/xpki/v2/csr"
+	"github.com/effective-security/xpki/v2/metricskey"
+	"github.com/effective-security/xpki/v2/x/print"
 	capi "k8s.io/api/certificates/v1"
 	corev1 "k8s.io/api/core/v1"
 	apierrors "k8s.io/apimachinery/pkg/api/errors"
@@ -172,7 +172,7 @@ func (r *CertificateSigningRequestSigningReconciler) sign(ctx context.Context, c
 		Request: string(csr.Spec.Request),
 		Profile: profile,
 	}
-	leaf, raw, err := issuer.Sign(signReq)
+	leaf, raw, err := issuer.Sign(ctx, signReq)
 	if err != nil {
 		r.EventRecorder.Event(csr, corev1.EventTypeWarning, eventReasonSigningFailed, err.Error())
 		if signerr.IsPermanent(err) {

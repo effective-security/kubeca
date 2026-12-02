@@ -1,7 +1,7 @@
 # RULES OF CONDUCT
 
 This module (`github.com/effective-security/kubeca`) is a Kubernetes CA
-built on `github.com/effective-security/xpki`. It ships two commands and
+built on `github.com/effective-security/xpki/v2`. It ships two commands and
 a test tool:
 
 - `cmd/kubeca`: one controller-runtime manager with an xpki
@@ -62,8 +62,9 @@ and `metricskey`.
    owns what remains of the operator plan.
 5. For the xpki contract (what a profile allows, what a CSR may carry, how
    validity is computed) read
-   [`Documentation/xpki-1.0-conformance.md`](Documentation/xpki-1.0-conformance.md)
-   and the xpki release notes it cites before touching signing code. The
+   [`Documentation/xpki-1.0-conformance.md`](Documentation/xpki-1.0-conformance.md),
+   [`Documentation/xpki-2.0-conformance.md`](Documentation/xpki-2.0-conformance.md)
+   and the xpki release notes they cite before touching signing code. The
    operator puts the names in the CSR and never sets `SignRequest.SAN`, so
    the profile regexes and `allowed_fields` stay the CA-side gate.
 
@@ -141,7 +142,7 @@ and `metricskey`.
 ### Errors
 
 - Use `github.com/cockroachdb/errors` for error creation and wrapping, the
-  package xpki v1.0 returns. Every package was migrated in v0.9;
+  package xpki returns. Every package was migrated in v0.9;
   `github.com/pkg/errors` must not be imported again (it stays in `go.mod`
   only as an indirect dependency).
 - Wrap external errors (filesystem, YAML/JSON, Kubernetes API, KMS) using
@@ -329,7 +330,9 @@ Start here instead of grepping the tree.
 - **[`Documentation/design/`](Documentation/design/README.md)** — the
   operator design and API, and the deprecated init-container design.
 - **[`Documentation/xpki-1.0-conformance.md`](Documentation/xpki-1.0-conformance.md)**
-  — what xpki v1.0 changed for this module and how each item was handled.
+  — what xpki v1.0 changed for this module and how each item was handled;
+  [`Documentation/xpki-2.0-conformance.md`](Documentation/xpki-2.0-conformance.md)
+  does the same for the `xpki/v2` module.
 - **`Documentation/RELEASE_NOTES_<version>.md`** — what each version
   changed and what deployments must do.
 - **[`examples/`](examples/README.md)** — chart, operator manifests, the

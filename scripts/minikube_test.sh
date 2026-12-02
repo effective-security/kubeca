@@ -23,6 +23,9 @@
 # Environment: NAMESPACE (kubeca), RELEASE (kubeca), OUT_DIR (.tmp),
 # KEY_LABEL (local). The workload namespace is fixed by the manifests.
 set -euo pipefail
+# name the failing step last: a failure is otherwise followed by no message
+set -E
+trap 'echo "FAIL: $0 line $LINENO: $BASH_COMMAND" >&2' ERR
 cd -- "$(dirname -- "$0")/.."
 NAMESPACE=${NAMESPACE:-kubeca}
 RELEASE=${RELEASE:-kubeca}
@@ -74,8 +77,31 @@ wait_monitor() {
         [[ -n "$got" && "$got" == "$want" ]] && return 0
         sleep 1
     done
-    echo "$pod/$container: certmonitor logged serial ${got:-none}, Secret $secret holds $want" >&2
     kubectl -n "$APP_NAMESPACE" logs "$pod" -c "$container" --tail=30 >&2 || true
+    echo "FAIL: $pod/$container: certmonitor logged serial ${got:-none}, Secret $secret holds $want" >&2
+    return 1
+}
+
+# wait_renewed_monitor <pod> <container> <secret> <old serial> <seconds>:
+# wait until certmonitor logs a certificate other than <old serial> (decimal)
+# that the Secret held at some point since the call. With the 5-minute
+# e2e profile the controller renews about every minute once the backdate
+# is taken off the lifetime (renewal.go minRenewalDelay), which is about
+# the kubelet's Secret volume sync delay: certmonitor can stay one
+# certificate behind the Secret, so an exact match with the current
+# serial (wait_monitor) races. Every Secret serial is recorded once a
+# second, so a renewal between two polls is not missed.
+wait_renewed_monitor() {
+    local pod=$1 container=$2 secret=$3 old=$4 current got="" seen=" "
+    for _ in $(seq 1 "$5"); do
+        current=$(serial_dec "$(kubectl -n "$APP_NAMESPACE" get secret "$secret" -o jsonpath='{.metadata.annotations.kubeca\.effectivesecurity/serial}' 2>/dev/null || true)" 2>/dev/null || true)
+        [[ -n "$current" && "$seen" != *" $current "* ]] && seen="$seen$current "
+        got=$(monitor_serial "$pod" "$container")
+        [[ -n "$got" && "$got" != "$old" && "$seen" == *" $got "* ]] && return 0
+        sleep 1
+    done
+    kubectl -n "$APP_NAMESPACE" logs "$pod" -c "$container" --tail=30 >&2 || true
+    echo "FAIL: $pod/$container: certmonitor logged serial ${got:-none}; Secret $secret held${seen% } since the renewal (before: $old)" >&2
     return 1
 }
 
@@ -123,7 +149,7 @@ api_pod=$(current_pod e2e-api)
 wait_monitor "$api_pod" api e2e-api-tls 90
 echo "$api_pod: certmonitor loaded the certificate of e2e-api-tls"
 
-echo "*** waiting for the renewal of e2e-api-tls (5m lifetime, renewBefore 2m: about 3 min)"
+echo "*** waiting for the renewal of e2e-api-tls (5m lifetime from the backdated NotBefore, renewBefore 2m: 1 to 2 min)"
 serial=$(kubectl -n "$APP_NAMESPACE" get certificate e2e-api-tls -o jsonpath='{.status.serialNumber}')
 key_before=$(kubectl -n "$APP_NAMESPACE" get secret e2e-api-tls -o jsonpath='{.data.tls\.key}')
 for _ in $(seq 1 60); do
@@ -136,8 +162,9 @@ done
 [[ "$(kubectl -n "$APP_NAMESPACE" get secret e2e-api-tls -o jsonpath='{.data.tls\.key}')" != "$key_before" ]] || { echo "key did not rotate" >&2; exit 1; }
 echo "e2e-api-tls renewed: revision $now, new serial and key"
 kubectl -n "$APP_NAMESPACE" get events --field-selector involvedObject.name=e2e-api-tls | tail -5
-# the running Pod sees the renewal without a restart
-wait_monitor "$api_pod" api e2e-api-tls 150
+# the running Pod sees the renewal without a restart; the Secret may have
+# been renewed again by the time the kubelet updates the volume
+wait_renewed_monitor "$api_pod" api e2e-api-tls "$(serial_dec "$serial")" 150
 kubectl -n "$APP_NAMESPACE" logs "$api_pod" -c api | grep -q 'certificate reloaded' || { echo "$api_pod: no reload logged" >&2; exit 1; }
 echo "$api_pod: certmonitor reloaded the renewed certificate"
 kubectl -n "$APP_NAMESPACE" logs "$api_pod" -c api | tail -10

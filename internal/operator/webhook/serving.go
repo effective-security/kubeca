@@ -16,9 +16,9 @@ import (
 
 	"github.com/cockroachdb/errors"
 	"github.com/effective-security/xlog"
-	"github.com/effective-security/xpki/authority"
-	"github.com/effective-security/xpki/certutil"
-	"github.com/effective-security/xpki/csr"
+	"github.com/effective-security/xpki/v2/authority"
+	"github.com/effective-security/xpki/v2/certutil"
+	"github.com/effective-security/xpki/v2/csr"
 	admissionv1 "k8s.io/api/admissionregistration/v1"
 	"k8s.io/utils/clock"
 	"sigs.k8s.io/controller-runtime/pkg/client"
@@ -109,7 +109,7 @@ func (s *ServingCertificate) issue(ctx context.Context) error {
 	if err != nil {
 		return errors.WithMessage(err, "unable to create the webhook CSR")
 	}
-	leaf, raw, err := issuer.Sign(csr.SignRequest{
+	leaf, raw, err := issuer.Sign(ctx, csr.SignRequest{
 		Request: string(pem.EncodeToMemory(&pem.Block{Type: pemTypeCertificateRequest, Bytes: der})),
 		Profile: s.Profile,
 		Subject: &csr.X509Subject{CommonName: s.DNSNames[0]},

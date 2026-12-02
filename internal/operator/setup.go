@@ -14,7 +14,7 @@ import (
 	"github.com/effective-security/kubeca/internal/operator/issuer"
 	"github.com/effective-security/kubeca/internal/operator/pod"
 	"github.com/effective-security/kubeca/internal/operator/webhook"
-	"github.com/effective-security/xpki/authority"
+	"github.com/effective-security/xpki/v2/authority"
 	admissionv1 "k8s.io/api/admissionregistration/v1"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/labels"

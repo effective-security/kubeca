@@ -34,6 +34,8 @@ github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.15 h1:ds6Pm/S5
 github.com/aws/aws-sdk-go-v2/service/internal/presigned-url v1.14.15/go.mod h1:WqaHpxUhwzsE+NYp2TQitKclpwhi1XYp6wMsdg+yd/k=
 github.com/aws/aws-sdk-go-v2/service/kms v1.63.3 h1:EL6cpMMmVNby+mYsyvYAbChswz06QvVRmvtoC2mL8Kk=
 github.com/aws/aws-sdk-go-v2/service/kms v1.63.3/go.mod h1:IWeFVTsO+ZHoypc9Kzmh2wvGWtixbWSgWhdRzmlyGzs=
+github.com/aws/aws-sdk-go-v2/service/resourcegroupstaggingapi v1.42.0 h1:C5MObSLa6vuu51AjmcOTwNDr1V0RWZTW57ALHSDllpM=
+github.com/aws/aws-sdk-go-v2/service/resourcegroupstaggingapi v1.42.0/go.mod h1:j8qpULzMbJIUNh9S5aAM5SVldIxb/pYMpis+cGBhOpA=
 github.com/aws/aws-sdk-go-v2/service/signin v1.14.3 h1:iWgA/aDj99JAb3VO5PWw9iF5weoTQm7wxLEMT0Ex/MY=
 github.com/aws/aws-sdk-go-v2/service/signin v1.14.3/go.mod h1:7YfGlRtvWLx6EfPOM89plg0AcIyuFqOHhfK2iMCOI34=
 github.com/aws/aws-sdk-go-v2/service/sso v1.39.8 h1:0fKFg9h8VR5qEHNgDn7CRMvYSsZHl0sBsMyeWsF6YXc=
@@ -71,6 +73,8 @@ github.com/effective-security/xlog v1.0.71 h1:ITZb2zRLdVoaiRJSkdIP2fjM6n8FfvGdiS
 github.com/effective-security/xlog v1.0.71/go.mod h1:OJ1oma1sf7/m67vANTTNarnrU8Qg4CnaC0F0vkaiblo=
 github.com/effective-security/xpki v1.1.322 h1:bklyj/5HNf5CkXPx+rNtfIL3cDyHRkYZoBMZlF8ReO8=
 github.com/effective-security/xpki v1.1.322/go.mod h1:EQLL3UMsuG36QmENclM+10Bs37UTy3QK8fTwH8ZZef4=
+github.com/effective-security/xpki/v2 v2.0.328 h1:ZGek0L4dWg9e7avfEG5IegvwPm+yG0WuKTx2L9zmOgw=
+github.com/effective-security/xpki/v2 v2.0.328/go.mod h1:IrTeJ5AHmPy3VJ4ABEooQ/KGlzgX7XXHRMofXwvf1uU=
 github.com/emicklei/go-restful/v3 v3.14.0 h1:6V6Ba8/5W1Z7amPinklZeCMlHBMwj53thpfxazCLMX4=
 github.com/emicklei/go-restful/v3 v3.14.0/go.mod h1:6n3XBCmQQb25CM2LCACGz8ukIrRry+4bhvbpWn3mrbc=
 github.com/envoyproxy/go-control-plane v0.14.0 h1:hbG2kr4RuFj222B6+7T83thSPqLjwBIfQawTkC++2HA=

@@ -7,8 +7,8 @@ grep for something that belongs in this map, add the row in the same change
 
 - High level purpose, install and operations: [README.md](../README.md)
 - Designs: [design/](design/README.md) (operator, API, deprecated init container)
-- xpki v1.0 contract and conformance: [xpki-1.0-conformance.md](xpki-1.0-conformance.md)
-- Release notes: [RELEASE_NOTES_0.9.md](RELEASE_NOTES_0.9.md), [RELEASE_NOTES_0.8.md](RELEASE_NOTES_0.8.md)
+- xpki contract and conformance: [xpki-2.0-conformance.md](xpki-2.0-conformance.md) (module `xpki/v2`), [xpki-1.0-conformance.md](xpki-1.0-conformance.md) (the v1.0 rules, still in force)
+- Release notes: [RELEASE_NOTES_0.10.md](RELEASE_NOTES_0.10.md), [RELEASE_NOTES_0.9.md](RELEASE_NOTES_0.9.md), [RELEASE_NOTES_0.8.md](RELEASE_NOTES_0.8.md)
 - Open defects, referenced by ID from code comments: [FINDINGS.md](../FINDINGS.md)
 - Larger planned work: [ROADMAP.md](../ROADMAP.md); what remains of the operator plan: [PLAN.md](../PLAN.md)
 
@@ -69,7 +69,11 @@ package (porto `pkg/tlsconfig` only); `internal/operator` →
 `cryptoprov/inmemcrypto`, `x/print`, `client-go`; `cmd/kubeca` imports the
 xpki providers `crypto11`, `awskmscrypto`, `gcpkmscrypto` (their `init()`
 registers them); `internal/testauthority` uses xpki `testca`,
-`cryptoprov/inmemcrypto`. Errors: `github.com/cockroachdb/errors`
+`cryptoprov/inmemcrypto`. Every xpki import is the `github.com/effective-security/xpki/v2`
+module; `cmd/certmonitor` imports porto's `pkg/tlsconfig`, which pulls no
+xpki package, so no binary links xpki v1 next to v2 (which would split
+the `crypto11` module registry, see
+[xpki-2.0-conformance.md](xpki-2.0-conformance.md)). Errors: `github.com/cockroachdb/errors`
 everywhere (`github.com/pkg/errors` is an indirect dependency only).
 
 ## Concept index
@@ -139,8 +143,9 @@ logger, `operator.CacheOptions()` or a cache that only strips
 `managedFields`, the webhook server), creates the manager, adds the
 `ping` health check and the readiness check (`webhook`: the webhook
 server's `StartedChecker`, a TLS dial, with `-enable-webhook`; `ping`
-otherwise), loads the Authority
-(`controller.LoadAuthority`), registers the CSR reconciler unless
+otherwise), creates the signal context, loads the Authority
+(`controller.LoadAuthority(ctx, …)`, which bounds `NewAuthority`'s use of
+the CA keys), registers the CSR reconciler unless
 disabled and `operator.Setup` when enabled, and starts the manager with
 the signal context. A panic is recovered and printed; errors exit with
 status 1.
@@ -601,7 +606,7 @@ For each `CertificateSigningRequest` event (cluster-scoped, one worker):
    - `off`: signing continues.
    With `enforce`, a CSR without `Approved` is never signed; one approved
    by another principal is signed without evaluation.
-5. `sign`: `issuer.Sign(csr.SignRequest{Request, Profile})`. The names and
+5. `sign`: `issuer.Sign(ctx, csr.SignRequest{Request, Profile})` (the reconcile context bounds the KMS signature). The names and
    subject come from the CSR under the profile's `allowed_fields` and
    regexes; `spec.usages` is ignored. A `signerr.IsPermanent` error emits
    `SigningFailed` and `fail` patches the `Failed` condition (reason

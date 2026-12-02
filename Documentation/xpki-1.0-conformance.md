@@ -3,7 +3,9 @@
 How `github.com/effective-security/xpki` v1.0 (release notes:
 `xpki/Documentation/RELEASE_NOTES_1.0.md`, finding IDs `XPKI-NNN`) affects
 this module, what was changed on 2026-10-06 to conform, and what remains
-open. `go.mod` pins `xpki v1.0.310`.
+open. `go.mod` pinned `xpki v1.0.310` at the time; since v0.10 the module
+is `xpki/v2`, see [xpki-2.0-conformance.md](xpki-2.0-conformance.md). The
+rules below (profiles, CSR names, validity) are unchanged in v2.
 
 ## What was verified
 

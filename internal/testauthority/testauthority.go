@@ -10,11 +10,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/effective-security/xpki/authority"
-	"github.com/effective-security/xpki/certutil"
-	"github.com/effective-security/xpki/cryptoprov"
-	"github.com/effective-security/xpki/cryptoprov/inmemcrypto"
-	"github.com/effective-security/xpki/testca"
+	"github.com/effective-security/xpki/v2/authority"
+	"github.com/effective-security/xpki/v2/certutil"
+	"github.com/effective-security/xpki/v2/cryptoprov"
+	"github.com/effective-security/xpki/v2/cryptoprov/inmemcrypto"
+	"github.com/effective-security/xpki/v2/testca"
 	"github.com/stretchr/testify/require"
 )
 
@@ -98,7 +98,7 @@ func FromEntities(t *testing.T, root, issuer *testca.Entity) *CA {
 	require.NoError(t, err)
 	crypto, err := cryptoprov.New(inmemcrypto.NewProvider(), nil)
 	require.NoError(t, err)
-	ca, err := authority.NewAuthority(cfg, crypto)
+	ca, err := authority.NewAuthority(t.Context(), cfg, crypto)
 	require.NoError(t, err)
 	return &CA{Authority: ca, Root: root, Issuer: issuer, Dir: dir}
 }

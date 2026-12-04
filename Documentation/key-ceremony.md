@@ -40,9 +40,9 @@ so the runtime token config must use the same `model` as the ceremony
 
 | Script                       | Does                                                                                                                                   |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `scripts/gen_root.sh`        | `hsm-tool csr gen-cert --self-sign` on the root KMS; writes `<out>.key` (key URI, 0600), `<out>.csr`, `<out>.pem`; keeps an existing `.pem` unless `--force` |
-| `scripts/gen_ca.sh`          | `hsm-tool csr create` on the issuing KMS, then `hsm-tool csr sign` with the root key on the root KMS (`--root-hsm-config`); validates the chain with `xpki-tool` |
-| `scripts/make_kubeca.sh`     | Root wrapper driven by `HSM_CONFIG`, `CA_CONFIG`, `CSR_FOLDER`, `OUT_DIR`, `KEY_LABEL`, `FORCE`                                       |
+| `scripts/gen_root.sh`        | `hsm-tool csr gen-cert --self-sign` on the root KMS; writes `<out>.key` (key URI, 0600), `<out>.csr`, `<out>.pem`; keeps an existing `.pem` unless `--force`, and only while its key is on the KMS (`hsm-tool hsm key info`; only a key lookup failing with the KMS `NotFoundException` counts as missing, any other error, `token not found` included, stops the script): otherwise fails, or regenerates with `--regenerate-stale` |
+| `scripts/gen_ca.sh`          | `hsm-tool csr create` on the issuing KMS, then `hsm-tool csr sign` with the root key on the root KMS (`--root-hsm-config`); validates the chain with `xpki-tool`, which it requires; keeps an existing `.pem` as `gen_root.sh` does, and only while it also chains to `--root-ca` |
+| `scripts/make_kubeca.sh`     | Root wrapper driven by `HSM_CONFIG`, `CA_CONFIG`, `CSR_FOLDER`, `OUT_DIR`, `KEY_LABEL`, `FORCE`, `REGENERATE_STALE`                    |
 | `scripts/make_kubeca_g1.sh`  | G1 wrapper; adds `ROOT_HSM_CONFIG`, `ROOT_CA`, `ROOT_CA_KEY`                                                                            |
 
 Outputs go to `OUT_DIR` (`.tmp`, ignored by Git):
@@ -58,8 +58,11 @@ make kubeca-ceremony-local    # = kubeca-root-local + kubeca-g1-local, KEY_LABEL
 ```
 
 local-kms keeps keys in memory: after `make stop-local-kms` or a container
-recreate the keys are gone and the certificates must be regenerated
-(`FORCE=--force make kubeca-ceremony-local`). The emulator ignores
+recreate the keys are gone. The local targets pass `--regenerate-stale`, so
+`make kubeca-ceremony-local` regenerates a root or G1 whose key the emulator
+no longer has (and a G1 that no longer chains to the root); the AWS targets
+fail on such output instead of creating a new root. `FORCE=--force`
+regenerates unconditionally. The emulator ignores
 credentials; the SDK still needs the dummy `AWS_*` variables the Makefile
 sets.
 
@@ -82,10 +85,15 @@ make kubeca-g1-aws HSM_CONFIG=examples/kubeca/etc/aws-kms-us-west-2.yaml \
 invocation, so pass the root's label to a later G1 run, or use
 `make kubeca-ceremony-aws` for both steps with one label; both use
 `etc/csr_profile/prod`. The IAM principal of the root step needs
-`kms:CreateKey`, `kms:GetPublicKey`, `kms:Sign` on the root KMS; the G1 step
-needs `kms:CreateKey`/`GetPublicKey` on the issuing KMS and `kms:Sign`
-on the root key. Record the key ids (`.key` files) and the certificates in
-the ceremony log; kubeca needs `kubeca_ca_g1_<label>.pem`, the `.key` URI
+`kms:CreateKey`, `kms:CreateAlias`, `kms:DescribeKey`, `kms:GetPublicKey`
+and `kms:Sign` on the root KMS; the G1 step needs `kms:CreateKey`,
+`kms:CreateAlias`, `kms:DescribeKey` and `kms:GetPublicKey` on the issuing
+KMS, and `kms:DescribeKey`, `kms:GetPublicKey` and `kms:Sign` on the root
+key. `kms:DescribeKey` is what a rerun uses to check that the key of an
+existing `.pem` is still there (`hsm-tool hsm key info`), and what loading
+the root key to sign the G1 CSR uses; without `kms:CreateAlias` the key is
+created without its label alias and xpki only logs a warning. Record the
+key ids (`.key` files) and the certificates in the ceremony log; kubeca needs `kubeca_ca_g1_<label>.pem`, the `.key` URI
 and `kubeca_root_<label>.pem` in its certs Secret (README, "Install").
 
 ## What the ceremony does not do

@@ -840,6 +840,13 @@ review. Render with
   `bin/envtest`; `KUBEBUILDER_ASSETS` is exported from `Makefile`
   (`setup-envtest use -i -p path`, empty when not installed) so
   `make test`/`covtest` run the envtest test when the binaries exist.
+- `go.mod` pins `k8s.io/kube-openapi` with a `replace` to the version
+  `k8s.io/apimachinery` requires: kube-openapi has only pseudo-versions,
+  `go get -u ./...` (and Dependabot's `k8s.io` group) would move it to the
+  newest master commit, which uses `sigs.k8s.io/structured-merge-diff/v7`
+  while k8s v0.37.x uses v6, and the build breaks in
+  `apimachinery/pkg/util/managedfields/internal`. Update the pin with every
+  `k8s.io` minor upgrade; drop it once apimachinery itself moves to v7.
 - `make build` produces `bin/kubeca` and `bin/kubecertinit` with
   `LDFLAGS` setting the version; `make version` prints the version string;
   `make change_log` writes `change_log.txt`; `make docker` builds
@@ -904,23 +911,36 @@ needs `make envtest`.
   `scripts/gen_ca.sh` (key and CSR on the issuing KMS, signature on the root
   KMS, chain validation); wrappers `make_kubeca.sh`, `make_kubeca_g1.sh`;
   make targets `start-local-kms`, `kubeca-ceremony-local`,
-  `kubeca-root-aws`, `kubeca-g1-aws`. Outputs in `.tmp/` (ignored).
+  `kubeca-root-aws`, `kubeca-g1-aws`. Outputs in `.tmp/` (ignored). An
+  existing `.pem` is kept only while its key is on the KMS (`hsm-tool hsm
+  key info`; only a key lookup failing with the KMS `NotFoundException`
+  counts as missing, any other error fails, hsm-tool's `token not found`
+  included) and, for G1, it chains to the root (`xpki-tool cert validate`;
+  `gen_ca.sh` requires `xpki-tool`); otherwise the scripts fail, or
+  regenerate with `--regenerate-stale`, which the local targets pass
+  (`LOCAL_CEREMONY_ENV`: local-kms loses its keys on a container recreate).
 - `scripts/minikube_images.sh` (docker build + `minikube image load` of
-  `kubeca`, `kubecertinit` and `certmonitor`),
+  `kubeca`, `kubecertinit` and `certmonitor`; fails first when `minikube
+  status` is not all `Running`, because `minikube image load` exits 0
+  without loading anything on a node whose kubelet or apiserver is
+  stopped, and checks every image in `minikube image ls` afterwards),
   `minikube_deploy.sh` (namespace, certs Secret, `kubectl apply` of the
-  CRDs, `helm upgrade --install` with `examples/kubeca/minikube.yaml`,
-  restart, wait for the controller and for the `caBundle` on the
-  `MutatingWebhookConfiguration`), `minikube_test.sh` (operator: ClusterIssuer
+  CRDs, `helm upgrade --install` with `examples/kubeca/minikube.yaml`
+  without `--wait`, restart, wait for the rollout, the controller and the
+  `caBundle` on the `MutatingWebhookConfiguration`; on failure prints the
+  Pods and the current and previous kubeca log), `minikube_test.sh` (operator: ClusterIssuer
   `Ready`, the previous run's Certificates and Secret deleted before the
   workload is applied so the `Ready` wait sees a fresh object,
   `e2e-api-tls` issued with `e2e-5m` and 5 m / 2 m, chain and `ca.crt`
   and the `kubeca-ca` ConfigMap against the root, the Deployment's
   certmonitor logging that certificate (`wait_monitor`: the last serial it
-  printed equals the Secret's `serial` annotation), renewal to revision 2
-  with a new serial and key within five minutes and the running Pod's
-  certmonitor logging the renewed one, the
-  injected Pod `e2e-worker` re-created on every run with its owned
-  Certificate, the admission policy type-checked by kube-controller-manager
+  printed is one the Secret's `serial` annotation held during the wait,
+  because the 5 m profile renews about as often as the kubelet syncs the
+  volume), renewal to revision 2 with a new serial and key within five
+  minutes and the running Pod's certmonitor logging the renewed one
+  (`wait_monitor` with the old serial excluded), the injected Pod
+  `e2e-worker` re-created on every run with its owned Certificate and
+  certmonitor logging its certificate, the admission policy type-checked by kube-controller-manager
   and denying a Pod-controlled Certificate created by another user
   (`kubectl --as`); then the init container: the `web` Pod of the
   Deployment's current ReplicaSet (`current_pod`, as for `e2e-api`: an

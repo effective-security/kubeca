@@ -1,7 +1,7 @@
 #!/bin/bash
 # Root CA ceremony wrapper. Environment: HSM_CONFIG (root KMS token config),
 # CA_CONFIG, CSR_FOLDER (etc/csr_profile/<folder>), OUT_DIR, KEY_LABEL,
-# optional FORCE=--force.
+# optional FORCE=--force, REGENERATE_STALE=--regenerate-stale.
 set -euo pipefail
 
 : "${HSM_CONFIG:?set HSM_CONFIG}" "${CA_CONFIG:?set CA_CONFIG}" "${CSR_FOLDER:?set CSR_FOLDER}" \
@@ -17,4 +17,4 @@ mkdir -p "${OUT_DIR}"
 	--cert-profile ROOT \
 	--hsm-config "${HSM_CONFIG}" \
 	--ca-config "${CA_CONFIG}" \
-	${FORCE:-}
+	${FORCE:-} ${REGENERATE_STALE:-}

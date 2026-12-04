@@ -2,7 +2,7 @@
 # Issuing CA (G1) ceremony wrapper. Environment: HSM_CONFIG (issuing KMS token
 # config), ROOT_HSM_CONFIG (root KMS token config; default HSM_CONFIG),
 # CA_CONFIG, CSR_FOLDER, OUT_DIR, KEY_LABEL, ROOT_CA, ROOT_CA_KEY, optional
-# FORCE=--force.
+# FORCE=--force, REGENERATE_STALE=--regenerate-stale.
 set -euo pipefail
 
 : "${HSM_CONFIG:?set HSM_CONFIG}" "${CA_CONFIG:?set CA_CONFIG}" "${CSR_FOLDER:?set CSR_FOLDER}" \
@@ -20,4 +20,4 @@ echo "*** kubeca G1: ${OUT_DIR}/kubeca_ca_g1_${KEY_LABEL}"
 	--ca-config "${CA_CONFIG}" \
 	--root-ca "${ROOT_CA}" \
 	--root-ca-key "${ROOT_CA_KEY}" \
-	${FORCE:-}
+	${FORCE:-} ${REGENERATE_STALE:-}

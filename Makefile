@@ -21,7 +21,9 @@ clean:
 	echo "Running clean"
 	go clean
 	rm -rf \
-		./bin \
+		./bin/kubeca \
+		./bin/kubecertinit \
+		./bin/certmonitor \
 		./.gopath \
 		${COVPATH} \
 
@@ -129,10 +131,15 @@ start-local-kms:
 stop-local-kms:
 	docker compose -f docker-compose.yml down
 
+# local-kms keeps keys in memory: a recreated emulator has lost the keys of
+# an earlier ceremony, so the local targets regenerate such stale output (the
+# AWS targets fail instead).
+LOCAL_CEREMONY_ENV=$(LOCAL_KMS_ENV) REGENERATE_STALE=--regenerate-stale
+
 # Root CA on kms1, self-signed, key label KUBECA_ROOT_local.
 kubeca-root-local:
 	echo "*** kubeca-root-local"
-	$(LOCAL_KMS_ENV) HSM_CONFIG=./etc/aws-dev-kms-local1.yaml \
+	$(LOCAL_CEREMONY_ENV) HSM_CONFIG=./etc/aws-dev-kms-local1.yaml \
 	CA_CONFIG=./etc/ca-config.bootstrap.yaml CSR_FOLDER=dev OUT_DIR=$(OUT_DIR) KEY_LABEL=$(KEY_LABEL) \
 	./scripts/make_kubeca.sh
 
@@ -140,7 +147,7 @@ kubeca-root-local:
 # the root target so `make -j` keeps the order; an existing root is kept.
 kubeca-g1-local: kubeca-root-local
 	echo "*** kubeca-g1-local"
-	$(LOCAL_KMS_ENV) HSM_CONFIG=./etc/aws-dev-kms-local2.yaml ROOT_HSM_CONFIG=./etc/aws-dev-kms-local1.yaml \
+	$(LOCAL_CEREMONY_ENV) HSM_CONFIG=./etc/aws-dev-kms-local2.yaml ROOT_HSM_CONFIG=./etc/aws-dev-kms-local1.yaml \
 	CA_CONFIG=./etc/ca-config.bootstrap.yaml CSR_FOLDER=dev OUT_DIR=$(OUT_DIR) KEY_LABEL=$(KEY_LABEL) \
 	ROOT_CA=$(OUT_DIR)/kubeca_root_$(KEY_LABEL).pem ROOT_CA_KEY=$(OUT_DIR)/kubeca_root_$(KEY_LABEL).key \
 	./scripts/make_kubeca_g1.sh
@@ -187,6 +194,8 @@ minikube-clean:
 	./scripts/minikube_clean.sh
 
 # Sequential by recipe, so `make -j` cannot reorder the stages.
+# check: minikube status
+# use: minikube start
 minikube-all:
 	$(MAKE) start-local-kms
 	$(MAKE) kubeca-ceremony-local

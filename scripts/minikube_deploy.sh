@@ -3,8 +3,9 @@
 # creates the namespace and the certs Secret the chart expects
 # (<release>-certs-secret-tf with kubeca_ca_g1.pem, kubeca_ca_g1.key,
 # kubeca_root.pem), applies the CRDs, installs the chart with
-# examples/kubeca/minikube.yaml (which also creates the ClusterIssuer) and
-# waits for the rollout. Environment: NAMESPACE (kubeca), RELEASE (kubeca),
+# examples/kubeca/minikube.yaml (which also creates the ClusterIssuer),
+# restarts the Deployment and waits for the rollout; on failure prints the
+# Pods and the kubeca log. Environment: NAMESPACE (kubeca), RELEASE (kubeca),
 # OUT_DIR (.tmp), KEY_LABEL (local).
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
@@ -18,6 +19,16 @@ for f in "$G1.pem" "$G1.key" "$ROOT.pem"; do
     [[ -f "$f" ]] || { echo "$f missing: run make kubeca-ceremony-local" >&2; exit 1; }
 done
 kubectl config current-context | grep -q minikube || { echo "current context is not minikube" >&2; exit 1; }
+
+# Why kubeca is not up: the Pods and the log of a failed container (a bad key
+# URI shows only there), then exit.
+fail() {
+    echo "*** $*; pods and logs:" >&2
+    kubectl -n "$NAMESPACE" get pods >&2 || true
+    kubectl -n "$NAMESPACE" logs deploy/"$RELEASE" --tail=30 >&2 || true
+    kubectl -n "$NAMESPACE" logs deploy/"$RELEASE" --previous --tail=30 >&2 2>/dev/null || true
+    exit 1
+}
 
 echo "*** namespace $NAMESPACE and certs Secret"
 kubectl get ns "$NAMESPACE" >/dev/null 2>&1 || kubectl create ns "$NAMESPACE"
@@ -33,11 +44,14 @@ kubectl apply -f examples/kubeca/crds/
 echo "*** helm upgrade --install $RELEASE"
 # fullnameOverride keeps every chart resource (Deployment, certs Secret) named
 # after the release, whatever the release name is
+# no --wait: Pods of an earlier deployment may be crash-looping on the
+# previous certs Secret, and only the restart below replaces them
 helm upgrade --install "$RELEASE" examples/kubeca -n "$NAMESPACE" -f examples/kubeca/minikube.yaml \
-    --set fullnameOverride="$RELEASE" --wait --timeout 3m
-# the image tag does not change between builds: restart to pick up a reloaded image
-kubectl -n "$NAMESPACE" rollout restart deploy/"$RELEASE"
-kubectl -n "$NAMESPACE" rollout status deploy/"$RELEASE" --timeout=120s
+    --set fullnameOverride="$RELEASE" || fail "helm upgrade --install failed"
+# the image tag and the Secret name do not change between runs: restart to pick
+# up a reloaded image and a regenerated certs Secret
+kubectl -n "$NAMESPACE" rollout restart deploy/"$RELEASE" || fail "kubeca did not restart"
+kubectl -n "$NAMESPACE" rollout status deploy/"$RELEASE" --timeout=180s || fail "kubeca did not roll out"
 
 echo "*** waiting for the controller to stay up"
 for _ in $(seq 1 12); do
@@ -54,7 +68,4 @@ for _ in $(seq 1 12); do
         exit 0
     fi
 done
-echo "*** kubeca did not stay up; logs:" >&2
-kubectl -n "$NAMESPACE" get pods
-kubectl -n "$NAMESPACE" logs deploy/"$RELEASE" --tail=30 || true
-exit 1
+fail "kubeca did not stay up"

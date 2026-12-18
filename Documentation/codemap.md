@@ -840,13 +840,16 @@ review. Render with
   `bin/envtest`; `KUBEBUILDER_ASSETS` is exported from `Makefile`
   (`setup-envtest use -i -p path`, empty when not installed) so
   `make test`/`covtest` run the envtest test when the binaries exist.
-- `go.mod` pins `k8s.io/kube-openapi` with a `replace` to the version
-  `k8s.io/apimachinery` requires: kube-openapi has only pseudo-versions,
-  `go get -u ./...` (and Dependabot's `k8s.io` group) would move it to the
-  newest master commit, which uses `sigs.k8s.io/structured-merge-diff/v7`
-  while k8s v0.37.x uses v6, and the build breaks in
-  `apimachinery/pkg/util/managedfields/internal`. Update the pin with every
-  `k8s.io` minor upgrade; drop it once apimachinery itself moves to v7.
+- `go.mod` replaces `sigs.k8s.io/controller-runtime` v0.25.3 with the
+  main commit `v0.25.1-0.20261216021116-4d4ceef57fc9`. v0.25.3's fake
+  client imports `sigs.k8s.io/structured-merge-diff/v6`, while
+  `k8s.io/apimachinery` v0.38 and `k8s.io/apiextensions-api` import v7, so
+  `managedfields.TypeConverter` does not match. That main commit imports
+  v7 and `k8s.io/apiextensions-api`. The pseudo-version sorts below the
+  v0.25.3 tag, so the `replace` is what keeps `go get -u` from selecting
+  the tag. Drop it when controller-runtime v0.26 is released. Do not let
+  `k8s.io/kube-openapi` move to a `structured-merge-diff` major that
+  apimachinery does not import.
 - `make build` produces `bin/kubeca` and `bin/kubecertinit` with
   `LDFLAGS` setting the version; `make version` prints the version string;
   `make change_log` writes `change_log.txt`; `make docker` builds
